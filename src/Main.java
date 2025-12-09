@@ -72,20 +72,30 @@ class DoubleBox<T> {
     }
 
     public T get(int key) {
-        // ваш код
-        if (first != null && first.getKey() == key) {
-            return first.getValue();
-        } else if (second != null && second.getKey() == key) {
-            return second.getValue();
-        } else return null;
+        if (first != null) {
+            T value = first.tryUnlock(key);
+            if (value != null) {
+                return value;
+            }
+        }
+        if (second != null) {
+            T value = second.tryUnlock(key);
+            if (value != null) {
+                return value;
+            }
+        }
+        return null;
     }
 
     public int size() {
-        // ваш код
-        if (first == null && second == null) {
+        if (first != null) {
+            if (second != null) {
+                return 2;
+            } else {
+                return 1;
+            }
+        } else {
             return 0;
-        } else if (first != null && second == null) {
-            return 1;
-        } else return 2;
+        }
     }
 }
